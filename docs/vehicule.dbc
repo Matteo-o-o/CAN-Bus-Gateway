@@ -1,0 +1,40 @@
+VERSION ""
+
+NS_ :
+
+BS_:
+
+BU_: Brake Engine Dashboard
+
+BO_ 4 BRAKE_DATA: 2 Brake
+ SG_ BRAKE_PRESSED : 0|8@1+ (1,0) [0|1] "" Dashboard
+ SG_ BRAKE_PEDAL_POS : 8|8@1+ (1,0) [0|100] "%" Dashboard
+
+BO_ 12 BRAKE_HB: 2 Brake
+ SG_ BRAKE_STATE : 0|8@1+ (1,0) [0|2] "" Dashboard,Engine
+ SG_ BRAKE_HB_COUNTER : 8|8@1+ (1,0) [0|255] "" Dashboard,Engine
+
+BO_ 16 ENGINE_DATA: 3 Engine
+ SG_ ENGINE_SPEED : 0|16@1+ (1,0) [0|8000] "rpm" Dashboard
+ SG_ COOLANT_TEMP : 16|8@1+ (1,-40) [-40|150] "degC" Dashboard
+
+BO_ 48 ENGINE_HB: 2 Engine
+ SG_ ENGINE_STATE : 0|8@1+ (1,0) [0|2] "" Dashboard,Brake
+ SG_ ENGINE_HB_COUNTER : 8|8@1+ (1,0) [0|255] "" Dashboard,Brake
+
+BO_ 512 DASH_HB: 2 Dashboard
+ SG_ DASH_STATE : 0|8@1+ (1,0) [0|2] "" Engine
+ SG_ DASH_HB_COUNTER : 8|8@1+ (1,0) [0|255] "" Engine
+
+BA_DEF_ BO_ "GenMsgCycleTime" INT 0 65535;
+BA_DEF_DEF_ "GenMsgCycleTime" 0;
+BA_ "GenMsgCycleTime" BO_ 4 10;
+BA_ "GenMsgCycleTime" BO_ 12 1000;
+BA_ "GenMsgCycleTime" BO_ 16 100;
+BA_ "GenMsgCycleTime" BO_ 48 1000;
+BA_ "GenMsgCycleTime" BO_ 512 1000;
+
+VAL_ 4 BRAKE_PRESSED 0 "RELEASED" 1 "PRESSED" ;
+VAL_ 12 BRAKE_STATE 0 "FAULT" 1 "OK" 2 "BOOT" ;
+VAL_ 48 ENGINE_STATE 0 "FAULT" 1 "OK" 2 "BOOT" ;
+VAL_ 512 DASH_STATE 0 "FAULT" 1 "OK" 2 "BOOT" ;
