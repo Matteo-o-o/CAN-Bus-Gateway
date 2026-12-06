@@ -1,0 +1,17 @@
+{
+    "name": "Ubuntu-CAN-Bus-Gateway",
+    "build": {
+        "dockerfile": "Dockerfile"
+    },
+    "runArgs": [
+        "--cap-add=NET_ADMIN"
+    ],
+    "postStartCommand": "bash tools/setup_vcan.sh",
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "ms-vscode.cpptools"
+            ]
+        }
+    }
+}
