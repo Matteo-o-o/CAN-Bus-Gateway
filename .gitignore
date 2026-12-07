@@ -2,4 +2,5 @@ recv
 send
 test_engine
 test_brake
+test_heartbeat
 *.o

@@ -6,7 +6,7 @@ CFLAGS     = -Wall -Wextra -Isrc/port -Isrc/protocol
 COMMON_SRC = src/port/can_socketcan.c src/port/can_status.c
 
 # Default target: build all examples
-all: send recv test_engine test_brake
+all: send recv test_engine test_brake test_heartbeat
 
 send: examples/send.c $(COMMON_SRC)
 	$(CC) $(CFLAGS) $^ -o $@
@@ -20,9 +20,12 @@ test_engine: examples/test_engine.c src/protocol/engine.c
 test_brake: examples/test_brake.c src/protocol/brake.c
 	$(CC) $(CFLAGS) $^ -o $@
 
+test_heartbeat: examples/test_heartbeat.c src/protocol/heartbeat.c
+	$(CC) $(CFLAGS) $^ -o $@
+
 # Remove generated executables
 clean:
-	rm -f send recv test_engine test_brake
+	rm -f send recv test_engine test_brake test_heartbeat
 
 # Targets that are not files
 .PHONY: all clean

@@ -1,0 +1,32 @@
+#include <stddef.h>
+#include "heartbeat.h"
+
+bool heartbeat_encode(const heartbeat_data_t *in, uint8_t out[2])
+{
+    if (in == NULL || out == NULL) {
+        return false;
+    }
+    // Only the 3 states are allowed
+    if (in->node_state > NODE_STATE_BOOT) {
+        return false;
+    }
+
+    out[0] = (uint8_t)in->node_state;
+    out[1] = in->counter;
+    return true;
+}
+
+bool heartbeat_decode(const uint8_t in[2], heartbeat_data_t *out)
+{
+    if (in == NULL || out == NULL) {
+        return false;
+    }
+    // Check the raw byte before converting it to the enum
+    if (in[0] > (uint8_t)NODE_STATE_BOOT) {
+        return false;
+    }
+
+    out->node_state = (node_state_t)in[0];
+    out->counter = in[1];   // all 256 values are valid
+    return true;
+}
