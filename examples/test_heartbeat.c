@@ -36,6 +36,33 @@ int main(void){
         return 1;
     }
     printf("Invalid state rejected: OK\n");
+
+
+    // Monitor test with simulated time
+    heartbeat_monitor_t monitor;
+    heartbeat_monitor_t silent;
+    heartbeat_data_t rx = {.node_state = NODE_STATE_OK, .counter = 1};
+
+    heartbeat_monitor_init(&monitor, 0);
+    heartbeat_monitor_init(&silent, 0);
+    heartbeat_monitor_update(&monitor, &rx, 100);
+
+    // 2900 ms since last frame: still alive
+    if (!heartbeat_monitor_check(&monitor, 3000)) {
+        printf("Monitor lost too early\n");
+        return 1;
+    }
+    // 3000 ms since last frame: timeout
+    if (heartbeat_monitor_check(&monitor, 3100)) {
+        printf("Timeout not detected\n");
+        return 1;
+    }
+    // A neighbor that never sent anything is never alive
+    if (heartbeat_monitor_check(&silent, 100)) {
+        printf("Silent node reported alive\n");
+        return 1;
+    }
+    printf("Monitor test: OK\n");
         
 
 

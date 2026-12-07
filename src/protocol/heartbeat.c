@@ -30,3 +30,39 @@ bool heartbeat_decode(const uint8_t in[2], heartbeat_data_t *out)
     out->counter = in[1];   // all 256 values are valid
     return true;
 }
+
+bool heartbeat_monitor_init(heartbeat_monitor_t *monitor,uint32_t now){
+    if(monitor == NULL){
+        return false;
+    }
+
+    monitor->last_counter = 0;
+    monitor->last_rx_ms = now;
+    monitor->last_state = NODE_STATE_BOOT;
+    monitor->alive = false;
+
+    return true;
+}
+
+bool heartbeat_monitor_update(heartbeat_monitor_t *monitor,const heartbeat_data_t *data,uint32_t now){
+    if(monitor == NULL || data == NULL){
+        return false;
+    }
+    monitor->alive = true;
+    monitor->last_counter = data->counter;
+    monitor->last_rx_ms = now;
+    monitor->last_state = data->node_state;
+    
+    return true;
+}
+
+bool heartbeat_monitor_check(heartbeat_monitor_t *monitor,uint32_t now){
+    if(monitor == NULL){
+        return false;
+    }
+    if(now - monitor->last_rx_ms >= HEARTBEAT_TIMEOUT_MS){
+        monitor->alive = false;
+        return false;
+    }
+    return monitor->alive;
+}
