@@ -63,6 +63,34 @@ int main(void){
         return 1;
     }
     printf("Monitor test: OK\n");
+
+    // Stuck node test: is_stuck must be called before update
+    heartbeat_monitor_t stuck_monitor;
+    heartbeat_data_t hb = {.node_state = NODE_STATE_OK, .counter = 5};
+
+    heartbeat_monitor_init(&stuck_monitor, 0);
+
+    // First frame: nothing to compare with
+    if (heartbeat_monitor_is_stuck(&stuck_monitor, hb.counter)) {
+        printf("First frame reported stuck\n");
+        return 1;
+    }
+    heartbeat_monitor_update(&stuck_monitor, &hb, 1000);
+
+    // Same counter again: stuck
+    if (!heartbeat_monitor_is_stuck(&stuck_monitor, hb.counter)) {
+        printf("Frozen counter not detected\n");
+        return 1;
+    }
+    heartbeat_monitor_update(&stuck_monitor, &hb, 2000);
+
+    // Counter moves again: not stuck
+    hb.counter = 6;
+    if (heartbeat_monitor_is_stuck(&stuck_monitor, hb.counter)) {
+        printf("Moving counter reported stuck\n");
+        return 1;
+    }
+    printf("Stuck test: OK\n");
         
 
 

@@ -66,3 +66,17 @@ bool heartbeat_monitor_check(heartbeat_monitor_t *monitor,uint32_t now){
     }
     return monitor->alive;
 }
+
+bool heartbeat_monitor_is_stuck(const heartbeat_monitor_t *monitor,uint8_t counter){
+    if(monitor == NULL){
+        return false;
+    }
+    if(monitor->alive == false){
+        return false;
+    }
+    if((uint8_t)(monitor->last_counter - counter) !=  0){
+        return false;
+    }
+    return true;
+}
+

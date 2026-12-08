@@ -39,4 +39,8 @@ bool heartbeat_monitor_update(heartbeat_monitor_t *monitor,const heartbeat_data_
 // Check if the neighbor is still alive
 bool heartbeat_monitor_check(heartbeat_monitor_t *monitor,uint32_t now);
 
+// Check is the heartbeat is stuck
+bool heartbeat_monitor_is_stuck(const heartbeat_monitor_t *monitor,uint8_t counter);
+
+
 #endif // HEARTBEAT_H
