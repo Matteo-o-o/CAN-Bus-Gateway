@@ -49,5 +49,8 @@ bool heartbeat_monitor_check(heartbeat_monitor_t *monitor,uint32_t now);
 // Check is the heartbeat is stuck
 bool heartbeat_monitor_is_stuck(const heartbeat_monitor_t *monitor,uint8_t counter);
 
+// Get a state of a neighbor 
+neighbor_state_t heartbeat_monitor_get_state(heartbeat_monitor_t *monitor,uint32_t now);
+
 
 #endif // HEARTBEAT_H

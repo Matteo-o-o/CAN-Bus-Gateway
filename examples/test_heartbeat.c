@@ -4,6 +4,9 @@
 
 int main(void){
 
+    // ============================================================
+    // Test 1: encode / decode
+    // ============================================================
 
     // ENCODE 
     heartbeat_data_t heartbeat_data_test = {.node_state = NODE_STATE_OK,.counter=255};
@@ -15,8 +18,8 @@ int main(void){
         return 1;
     }
 
-    printf("Node state : %02X\n",frame[0]);
-    printf("Counter : %u\n",frame[1]);
+    printf("Encoded Node state : %02X\n",frame[0]);
+    printf("Encoded Counter : %u\n",frame[1]);
 
     // DECODE
 
@@ -38,7 +41,9 @@ int main(void){
     printf("Invalid state rejected: OK\n");
 
 
-    // Monitor test with simulated time
+    // ============================================================
+    // Test 2: monitor timeout
+    // ============================================================
     heartbeat_monitor_t monitor;
     heartbeat_monitor_t silent;
     heartbeat_data_t rx = {.node_state = NODE_STATE_OK, .counter = 1};
@@ -90,7 +95,55 @@ int main(void){
         printf("Moving counter reported stuck\n");
         return 1;
     }
+
+    heartbeat_monitor_update(&stuck_monitor, &hb, 3000);
+
+    // Flag must be cleared
+    if (stuck_monitor.stuck == true) {
+        printf("Stuck flag not cleared\n");
+        return 1;
+    }
     printf("Stuck test: OK\n");
+
+    // Neighbor state test with simulated time
+    heartbeat_monitor_t neighbor;
+    heartbeat_data_t nb = {.node_state = NODE_STATE_OK, .counter = 1};
+
+    heartbeat_monitor_init(&neighbor, 0);
+
+    // No frame yet: lost
+    if (heartbeat_monitor_get_state(&neighbor, 100) != NEIGHBOR_LOST) {
+        printf("Expected lost before first frame\n");
+        return 1;
+    }
+
+    // First frame: alive
+    heartbeat_monitor_update(&neighbor, &nb, 1000);
+    if (heartbeat_monitor_get_state(&neighbor, 1100) != NEIGHBOR_ALIVE) {
+        printf("Expected alive\n");
+        return 1;
+    }
+
+    // Same counter again: stuck
+    heartbeat_monitor_update(&neighbor, &nb, 2000);
+    if (heartbeat_monitor_get_state(&neighbor, 2100) != NEIGHBOR_STUCK) {
+        printf("Expected stuck\n");
+        return 1;
+    }
+
+    // 5000 ms of silence: lost wins over stuck
+    if (heartbeat_monitor_get_state(&neighbor, 7000) != NEIGHBOR_LOST) {
+        printf("Expected lost after silence\n");
+        return 1;
+    }
+
+    // Restart with the same counter: alive, not stuck
+    heartbeat_monitor_update(&neighbor, &nb, 8000);
+    if (heartbeat_monitor_get_state(&neighbor, 8100) != NEIGHBOR_ALIVE) {
+        printf("Expected alive after restart\n");
+        return 1;
+    }
+    printf("Neighbor state test: OK\n");
         
 
 

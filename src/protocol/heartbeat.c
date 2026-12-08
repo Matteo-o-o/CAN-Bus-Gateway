@@ -83,3 +83,22 @@ bool heartbeat_monitor_is_stuck(const heartbeat_monitor_t *monitor,uint8_t count
     return true;
 }
 
+neighbor_state_t heartbeat_monitor_get_state(heartbeat_monitor_t *monitor,uint32_t now){
+    if(monitor == NULL){
+        return NEIGHBOR_LOST;
+    }
+
+    if(heartbeat_monitor_check(monitor,now)==false){
+        return NEIGHBOR_LOST;
+    }
+
+    if(monitor->stuck == true){
+        return NEIGHBOR_STUCK;
+    }
+
+    return NEIGHBOR_ALIVE;
+
+
+}
+
+
