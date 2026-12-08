@@ -40,6 +40,7 @@ bool heartbeat_monitor_init(heartbeat_monitor_t *monitor,uint32_t now){
     monitor->last_rx_ms = now;
     monitor->last_state = NODE_STATE_BOOT;
     monitor->alive = false;
+    monitor->stuck = false;
 
     return true;
 }
@@ -48,6 +49,8 @@ bool heartbeat_monitor_update(heartbeat_monitor_t *monitor,const heartbeat_data_
     if(monitor == NULL || data == NULL){
         return false;
     }
+    
+    monitor->stuck = heartbeat_monitor_is_stuck(monitor,data->counter);
     monitor->alive = true;
     monitor->last_counter = data->counter;
     monitor->last_rx_ms = now;

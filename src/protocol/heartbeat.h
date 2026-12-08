@@ -9,7 +9,7 @@
 typedef enum{
     NODE_STATE_FAULT = 0,
     NODE_STATE_OK = 1,
-    NODE_STATE_BOOT = 2,
+    NODE_STATE_BOOT = 2
 }node_state_t;
 
 typedef struct{
@@ -22,7 +22,14 @@ typedef struct{
     node_state_t last_state;
     uint8_t last_counter;
     bool alive;
+    bool stuck;
 }heartbeat_monitor_t;
+
+typedef enum{
+    NEIGHBOR_LOST= 0,
+    NEIGHBOR_ALIVE=1,
+    NEIGHBOR_STUCK=2
+}neighbor_state_t;
 
 // Encode heartbeat data into 2 bytes (byte 0: node_state, byte 1: counter)
 bool heartbeat_encode(const heartbeat_data_t *in, uint8_t out[2]);
