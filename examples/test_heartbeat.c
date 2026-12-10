@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdint.h>
 
+// Unit tests for the heartbeat module (simulated time, no CAN bus needed)
 int main(void){
 
     // ============================================================
@@ -44,6 +45,7 @@ int main(void){
     // ============================================================
     // Test 2: monitor timeout
     // ============================================================
+
     heartbeat_monitor_t monitor;
     heartbeat_monitor_t silent;
     heartbeat_data_t rx = {.node_state = NODE_STATE_OK, .counter = 1};
@@ -69,7 +71,10 @@ int main(void){
     }
     printf("Monitor test: OK\n");
 
-    // Stuck node test: is_stuck must be called before update
+    // ============================================================
+    // Test 3: stuck detection (is_stuck must be called before update)
+    // ============================================================
+
     heartbeat_monitor_t stuck_monitor;
     heartbeat_data_t hb = {.node_state = NODE_STATE_OK, .counter = 5};
 
@@ -105,7 +110,10 @@ int main(void){
     }
     printf("Stuck test: OK\n");
 
-    // Neighbor state test with simulated time
+    // ============================================================
+    // Test 4: neighbor state
+    // ============================================================
+
     heartbeat_monitor_t neighbor;
     heartbeat_data_t nb = {.node_state = NODE_STATE_OK, .counter = 1};
 
