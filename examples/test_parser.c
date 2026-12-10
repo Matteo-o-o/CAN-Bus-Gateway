@@ -62,5 +62,59 @@ int main(void){
     }
 
     printf("Test get frame type: OK\n");
+
+
+
+    // ============================================================
+    // Test 2: parser decode
+    // ============================================================
+
+
+    uint8_t brake_data_test[2] = {0x01,0x2A}; // valid data
+    parsed_frame_t out_test = {0};
+
+    if((parser_decode(BRAKE_DATA_ID,BRAKE_DATA_DLC,brake_data_test,&out_test)) == false){
+        printf("Decode parser frame failed\n");
+        return 1;
+    }
+    else{
+        if(out_test.type != FRAME_BRAKE_DATA){
+            printf("frame type data decoded is wrong\n");
+            return 1;
+        }
+        if(out_test.data.brake.brake_pressed != true){   // true = 0x01
+            printf("brake pressed data decoded is wrong\n");
+            return 1;
+        }
+        if(out_test.data.brake.pedal_position != 0x2A){
+            printf("brake position data decoded is wrong\n");
+            return 1;
+        }
+    }
+
+    uint8_t brake_data_test_2[2] = {0x01,0x65}; // wrong data (0x65 = 101 and the range is 0 -> 100 for pedal position)
+    parsed_frame_t out_test_2 = {0};
+
+    if(parser_decode(BRAKE_DATA_ID,BRAKE_DATA_DLC,brake_data_test_2,&out_test_2)){
+        printf("Wrong data not detected\n");
+        return 1;
+    }
+    else{
+        if( out_test_2.type != FRAME_UNKNOWN){
+            printf("Output (type) modified on failure\n");
+            return 1;
+        }
+        if(out_test_2.data.brake.brake_pressed != 0 || out_test_2.data.brake.pedal_position != 0){
+            printf("Output (data) modified on failure\n");
+            return 1;
+
+        }
+    }
+
+    
+    
+    
+    printf("Test parser decode : ok\n");
+
     return 0;
 }

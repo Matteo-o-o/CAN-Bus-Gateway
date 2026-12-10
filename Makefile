@@ -4,6 +4,7 @@ CFLAGS     = -Wall -Wextra -Isrc/port -Isrc/protocol
 
 # Sources shared by every example (driver backend + status helper)
 COMMON_SRC = src/port/can_socketcan.c src/port/can_status.c
+PROTOCOL_SRC = src/protocol/engine.c src/protocol/brake.c src/protocol/heartbeat.c src/protocol/parser.c
 
 # Default target: build all examples
 all: send recv test_engine test_brake test_heartbeat test_parser
@@ -23,7 +24,7 @@ test_brake: examples/test_brake.c src/protocol/brake.c
 test_heartbeat: examples/test_heartbeat.c src/protocol/heartbeat.c
 	$(CC) $(CFLAGS) $^ -o $@
 
-test_parser: examples/test_parser.c src/protocol/parser.c
+test_parser: examples/test_parser.c $(PROTOCOL_SRC)
 	$(CC) $(CFLAGS) $^ -o $@
 
 # Remove generated executables
