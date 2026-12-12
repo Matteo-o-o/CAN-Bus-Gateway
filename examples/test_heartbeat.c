@@ -155,7 +155,7 @@ int main(void){
     }
     printf("Neighbor state test: OK\n");
 
-        // ============================================================
+    // ============================================================
     // Test 5: neighbor table
     // ============================================================
 
@@ -213,8 +213,75 @@ int main(void){
     }
 
     printf("Neighbor table test: OK\n");
-        
+    
+    // ============================================================
+    // Test 6: neighbor table update
+    // ============================================================
 
+    neighbor_table_t table_2;
+    heartbeat_data_t frame_2 = {.node_state = NODE_STATE_OK, .counter = 5};
+
+    heartbeat_table_init(&table_2);
+    heartbeat_table_add_neighbor(&table_2, BRAKE_HB_ID, 0);
+    heartbeat_table_add_neighbor(&table_2, ENGINE_HB_ID, 0);
+
+    // Known neighbor: the update must succeed
+    if(heartbeat_table_update(&table_2, BRAKE_HB_ID, &frame_2, 100) == false){
+        printf("Update of a known neighbor failed\n");
+        return 1;
+    }
+    // The monitor of the brake slot must hold the new values
+    if(table_2.neighbors[0].monitor.last_counter != 5){
+        printf("Counter not updated\n");
+        return 1;
+    }
+    if(table_2.neighbors[0].monitor.last_state != NODE_STATE_OK){
+        printf("State not updated\n");
+        return 1;
+    }
+    if(table_2.neighbors[0].monitor.last_rx_ms != 100){
+        printf("Reception time not updated\n");
+        return 1;
+    }
+    if(table_2.neighbors[0].monitor.alive == false){
+        printf("Neighbor not alive after update\n");
+        return 1;
+    }
+
+    // Unknown ID: rejected, existing monitors untouched
+    if(heartbeat_table_update(&table_2, 0x7FF, &frame_2, 200) == true){
+        printf("Unknown ID accepted\n");
+        return 1;
+    }
+    if(table_2.neighbors[1].monitor.alive == true){
+        printf("Engine monitor changed by an unknown ID\n");
+        return 1;
+    }
+    if(table_2.neighbors[1].monitor.last_rx_ms != 0){
+        printf("Engine reception time changed by an unknown ID\n");
+        return 1;
+    }
+    if(table_2.neighbors[0].monitor.last_rx_ms != 100){
+        printf("Brake reception time changed by an unknown ID\n");
+        return 1;
+    }
+
+    // NULL pointers: rejected
+    if(heartbeat_table_update(NULL, BRAKE_HB_ID, &frame_2, 300) == true){
+        printf("NULL table accepted\n");
+        return 1;
+    }
+    if(heartbeat_table_update(&table_2, BRAKE_HB_ID, NULL, 300) == true){
+        printf("NULL data accepted\n");
+        return 1;
+    }
+    if(table_2.neighbors[0].monitor.last_rx_ms != 100){
+        printf("Brake monitor changed by a NULL call\n");
+        return 1;
+    }
+
+    printf("Neighbor table update test: OK\n");
+        
 
     return 0;
 }

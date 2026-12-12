@@ -128,6 +128,18 @@ bool heartbeat_table_add_neighbor(neighbor_table_t *neighbor_table,uint32_t id,u
     return true;
 }
 
+bool heartbeat_table_update(neighbor_table_t *neighbor_table,uint32_t id,const heartbeat_data_t *data,uint32_t now){
+    if(neighbor_table == NULL || data == NULL){
+        return false;
+    }
+    for(uint8_t i = 0 ; i < neighbor_table->count ; i++){
+        if(neighbor_table->neighbors[i].id == id){
+            return heartbeat_monitor_update(&neighbor_table->neighbors[i].monitor,data,now);
+        }
+    }
+    return false;
+}
+
 
 
 

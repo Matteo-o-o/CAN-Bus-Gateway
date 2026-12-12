@@ -71,4 +71,7 @@ bool heartbeat_table_init(neighbor_table_t *neighbor_table);
 // Add a neighbor to the table and start monitoring its heartbeat ID. returns true if added or already present, false if table is NULL or full.
 bool heartbeat_table_add_neighbor(neighbor_table_t *neighbor_table,uint32_t id,uint32_t now);
 
+// Update a neighbor table of a neighbor. returns false if a pointer is NULL or ID is not in the table
+bool heartbeat_table_update(neighbor_table_t *neighbor_table,uint32_t id,const heartbeat_data_t *data,uint32_t now);
+
 #endif // HEARTBEAT_H
