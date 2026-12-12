@@ -97,8 +97,37 @@ neighbor_state_t heartbeat_monitor_get_state(heartbeat_monitor_t *monitor,uint32
     }
 
     return NEIGHBOR_ALIVE;
-
-
 }
+
+
+bool heartbeat_table_init(neighbor_table_t *neighbor_table){
+    if(neighbor_table == NULL){
+        return false;
+    }
+    neighbor_table->count = 0;
+    return true;
+}
+
+bool heartbeat_table_add_neighbor(neighbor_table_t *neighbor_table,uint32_t id,uint32_t now){
+    if(neighbor_table == NULL){
+        return false;
+    }
+
+    for(uint8_t i = 0 ; i < neighbor_table->count ; i++){
+        if(neighbor_table->neighbors[i].id == id ){
+            return true;
+    }
+    }
+    if(neighbor_table->count >= HEARTBEAT_NEIGHBORS_MAX){
+        return false;
+    }
+    neighbor_table->neighbors[neighbor_table->count].id = id;
+    heartbeat_monitor_init(&neighbor_table->neighbors[neighbor_table->count].monitor,now);
+    neighbor_table->count++;
+
+    return true;
+}
+
+
 
 

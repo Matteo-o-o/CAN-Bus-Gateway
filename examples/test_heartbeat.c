@@ -1,6 +1,8 @@
 #include "heartbeat.h"
 #include <stdio.h>
 #include <stdint.h>
+#include "parser.h" // for ID
+
 
 // Unit tests for the heartbeat module (simulated time, no CAN bus needed)
 int main(void){
@@ -152,6 +154,65 @@ int main(void){
         return 1;
     }
     printf("Neighbor state test: OK\n");
+
+        // ============================================================
+    // Test 5: neighbor table
+    // ============================================================
+
+    neighbor_table_t table;
+
+    // A fresh table is empty
+    heartbeat_table_init(&table);
+    if(table.count != 0){
+        printf("Table not empty after init\n");
+        return 1;
+    }
+
+    // First neighbor: added
+    if(heartbeat_table_add_neighbor(&table, BRAKE_HB_ID, 0) == false){
+        printf("Brake heartbeat not added\n");
+        return 1;
+    }
+    if(table.count != 1){
+        printf("Count should be 1 after first add\n");
+        return 1;
+    }
+
+    // Same neighbor again: returns true, count unchanged
+    if(heartbeat_table_add_neighbor(&table, BRAKE_HB_ID, 0) == false){
+        printf("Duplicate add should return true\n");
+        return 1;
+    }
+    if(table.count != 1){
+        printf("Duplicate add changed count\n");
+        return 1;
+    }
+
+    // Fill the table with the two other heartbeats
+    if(heartbeat_table_add_neighbor(&table, ENGINE_HB_ID, 0) == false){
+        printf("Engine heartbeat not added\n");
+        return 1;
+    }
+    if(heartbeat_table_add_neighbor(&table, DASH_HB_ID, 0) == false){
+        printf("Dashboard heartbeat not added\n");
+        return 1;
+    }
+    if(table.count != HEARTBEAT_NEIGHBORS_MAX){
+        printf("Table should be full\n");
+        return 1;
+    }
+
+    // Table full: a new ID must be rejected, count unchanged
+    if(heartbeat_table_add_neighbor(&table, 0x7FF, 0) == true){
+        printf("New ID accepted in a full table\n");
+        return 1;
+    }
+    if(table.count != HEARTBEAT_NEIGHBORS_MAX){
+        printf("Rejected add changed count\n");
+        return 1;
+    }
+
+    printf("Neighbor table test: OK\n");
         
 
 

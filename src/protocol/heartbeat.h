@@ -5,6 +5,7 @@
 #include <stdbool.h>
 
 #define HEARTBEAT_TIMEOUT_MS 3000
+#define HEARTBEAT_NEIGHBORS_MAX 3
 
 typedef enum{
     NODE_STATE_FAULT = 0,
@@ -31,6 +32,18 @@ typedef enum{
     NEIGHBOR_STUCK=2
 }neighbor_state_t;
 
+// One monitored neigbor : the id and its monitor
+typedef struct{
+    uint32_t id;
+    heartbeat_monitor_t monitor;
+}neighbor_info_t;
+
+// Table of neighbors monitored
+typedef struct{
+    neighbor_info_t neighbors[HEARTBEAT_NEIGHBORS_MAX];
+    uint8_t count;
+}neighbor_table_t;
+
 // Encode heartbeat data into 2 bytes (byte 0: node_state, byte 1: counter)
 bool heartbeat_encode(const heartbeat_data_t *in, uint8_t out[2]);
 
@@ -52,5 +65,10 @@ bool heartbeat_monitor_is_stuck(const heartbeat_monitor_t *monitor,uint8_t count
 // Get a state of a neighbor 
 neighbor_state_t heartbeat_monitor_get_state(heartbeat_monitor_t *monitor,uint32_t now);
 
+// Initialize the neighbor table, return false if the pointer is NULL
+bool heartbeat_table_init(neighbor_table_t *neighbor_table);
+
+// Add a neighbor to the table and start monitoring its heartbeat ID. returns true if added or already present, false if table is NULL or full.
+bool heartbeat_table_add_neighbor(neighbor_table_t *neighbor_table,uint32_t id,uint32_t now);
 
 #endif // HEARTBEAT_H
