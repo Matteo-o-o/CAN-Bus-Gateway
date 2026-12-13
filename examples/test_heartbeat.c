@@ -281,6 +281,55 @@ int main(void){
     }
 
     printf("Neighbor table update test: OK\n");
+
+    // ============================================================
+    // Test 7: neighbor table get_state
+    // ============================================================
+
+    neighbor_table_t table_3;
+    heartbeat_data_t frame_3 = {.node_state = NODE_STATE_OK, .counter = 1};
+
+    heartbeat_table_init(&table_3);
+    if(heartbeat_table_add_neighbor(&table_3, ENGINE_HB_ID, 0) == false){
+        printf("Engine heartbeat not added\n");
+        return 1;
+    }
+
+    // Known neighbor, no frame received yet: lost
+    if(heartbeat_table_get_state(&table_3, ENGINE_HB_ID, 100) != NEIGHBOR_LOST){
+        printf("Expected lost before first frame\n");
+        return 1;
+    }
+
+    // Frame received at t=100: alive
+    if(heartbeat_table_update(&table_3, ENGINE_HB_ID, &frame_3, 100) == false){
+        printf("Update of engine heartbeat failed\n");
+        return 1;
+    }
+    if(heartbeat_table_get_state(&table_3, ENGINE_HB_ID, 100) != NEIGHBOR_ALIVE){
+        printf("Expected alive after update\n");
+        return 1;
+    }
+
+    // More than 3000 ms of silence: lost (get_state calls check)
+    if(heartbeat_table_get_state(&table_3, ENGINE_HB_ID, 10000) != NEIGHBOR_LOST){
+        printf("Expected lost after timeout\n");
+        return 1;
+    }
+
+    // Unknown ID: lost
+    if(heartbeat_table_get_state(&table_3, 0x7FF, 100) != NEIGHBOR_LOST){
+        printf("Expected lost for an unknown ID\n");
+        return 1;
+    }
+
+    // NULL table: lost
+    if(heartbeat_table_get_state(NULL, ENGINE_HB_ID, 100) != NEIGHBOR_LOST){
+        printf("Expected lost for a NULL table\n");
+        return 1;
+    }
+
+    printf("Neighbor table get_state test: OK\n");
         
 
     return 0;

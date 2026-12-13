@@ -141,5 +141,19 @@ bool heartbeat_table_update(neighbor_table_t *neighbor_table,uint32_t id,const h
 }
 
 
+neighbor_state_t heartbeat_table_get_state(neighbor_table_t *neighbor_table,uint32_t id,uint32_t now){
+    if(neighbor_table == NULL){
+        return  NEIGHBOR_LOST;
+    }
+    for(uint8_t i = 0; i < neighbor_table->count ; i++){
+        if(neighbor_table->neighbors[i].id == id){
+            return heartbeat_monitor_get_state(&neighbor_table->neighbors[i].monitor,now);
+        }
+    }
+    return NEIGHBOR_LOST;
+}
+
+
+
 
 
