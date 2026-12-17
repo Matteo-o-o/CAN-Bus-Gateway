@@ -6,4 +6,5 @@ test_heartbeat
 test_parser
 test_rx_dispatcher
 test_engine_node
+test_brake_node
 *.o
