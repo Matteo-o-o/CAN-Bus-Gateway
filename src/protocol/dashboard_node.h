@@ -18,14 +18,14 @@ typedef struct {
 } dashboard_node_t;
 
 // Initialize the node and reset the node and register the neighbors to monitor, Returns false if node is NULL.
-bool dashboard_node_init(dashboard_node_t *node, uint32_t now);
+bool dashboard_node_init(dashboard_node_t *dashboard_node, uint32_t now);
 
 // Send the heartbeat when its period has elapsed (no data frame on the dashboard).
 // Returns false if node or send is NULL, or if the encoding or the send fails.
-bool dashboard_node_step(dashboard_node_t *node, uint32_t now, dashboard_node_send_fn_t callback, void *ctx);
+bool dashboard_node_step(dashboard_node_t *dashboard_node, uint32_t now, dashboard_node_send_fn_t callback, void *ctx);
 
 // Feed one received frame to the neighbor monitors (via the rx dispatcher).
 // Returns false if the frame is invalid or a pointer is NULL.
-bool dashboard_node_on_frame(dashboard_node_t *node, uint32_t id, uint8_t dlc, const uint8_t *data, uint32_t now);
+bool dashboard_node_on_frame(dashboard_node_t *dashboard_node, uint32_t id, uint8_t dlc, const uint8_t *data, uint32_t now);
 
 #endif
