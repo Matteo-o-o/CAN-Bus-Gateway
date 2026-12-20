@@ -2,7 +2,7 @@
 #include "parser.h"
 #include <stddef.h>
 
-bool rx_dispatcher_process_frame(neighbor_table_t *neighbor_table,uint32_t id, uint8_t dlc ,const uint8_t *data, uint32_t now){
+bool rx_dispatcher_process_frame(neighbor_table_t *neighbor_table,uint32_t id, uint8_t dlc ,const uint8_t *data, uint32_t now,rx_data_fn_t data_callback,void *ctx){
     parsed_frame_t parsed_frame = {0};
 
     if(neighbor_table == NULL || data == NULL){
@@ -17,6 +17,9 @@ bool rx_dispatcher_process_frame(neighbor_table_t *neighbor_table,uint32_t id, u
     {
     case FRAME_BRAKE_DATA:
     case FRAME_ENGINE_DATA:
+        if(data_callback != NULL){
+            data_callback(&parsed_frame,ctx);
+        }
         return true;
     case FRAME_BRAKE_HB:
     case FRAME_DASH_HB:

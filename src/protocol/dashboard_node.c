@@ -55,7 +55,7 @@ bool dashboard_node_on_frame(dashboard_node_t *dashboard_node, uint32_t id, uint
     if(dashboard_node == NULL){
         return false;
     }
-    return rx_dispatcher_process_frame(&dashboard_node->neighbors,id,dlc,data,now);
+    return rx_dispatcher_process_frame(&dashboard_node->neighbors,id,dlc,data,now,NULL,NULL);
 }
 
 
