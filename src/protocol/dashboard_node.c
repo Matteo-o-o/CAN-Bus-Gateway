@@ -11,6 +11,9 @@ bool dashboard_node_init(dashboard_node_t *dashboard_node, uint32_t now){
     dashboard_node->counter = 0;
     dashboard_node->last_hb_tx_ms = now;
     dashboard_node->node_state = NODE_STATE_BOOT;
+    dashboard_node->engine_data_valid = false;
+    dashboard_node->overheat = false;
+    dashboard_node->last_engine_data = (engine_data_t){0};
 
     heartbeat_table_init(&dashboard_node->neighbors);
 
@@ -50,12 +53,29 @@ bool dashboard_node_step(dashboard_node_t *dashboard_node, uint32_t now, dashboa
     return result;
 }
 
+static void dashboard_on_data(const parsed_frame_t *parsed_frame, void *ctx){
+    if(parsed_frame == NULL || ctx == NULL){
+        return;
+    }
+
+    dashboard_node_t *dashboard = (dashboard_node_t *)ctx;
+
+    if(parsed_frame->type != FRAME_ENGINE_DATA){
+        return;
+    }
+
+    dashboard->last_engine_data = parsed_frame->data.engine;
+    dashboard->engine_data_valid = true;
+    dashboard->overheat = (parsed_frame->data.engine.coolant_temp > DASH_OVERHEAT_TEMP_C);
+
+}
+
 
 bool dashboard_node_on_frame(dashboard_node_t *dashboard_node, uint32_t id, uint8_t dlc, const uint8_t *data, uint32_t now){
     if(dashboard_node == NULL){
         return false;
     }
-    return rx_dispatcher_process_frame(&dashboard_node->neighbors,id,dlc,data,now,NULL,NULL);
+    return rx_dispatcher_process_frame(&dashboard_node->neighbors,id,dlc,data,now,dashboard_on_data,dashboard_node);
 }
 
 
