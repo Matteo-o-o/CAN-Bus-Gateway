@@ -11,4 +11,6 @@ test_dashboard_node
 scenario_nominal
 scenario_node_killed
 scenario_restart
+scenario_overheat
+test_can_crc15
 *.o
